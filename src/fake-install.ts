@@ -3,7 +3,7 @@
  * answering as the real Worker does (10x Wiki D91, D92). Tokens are
  * userId:grantId:secret like the real library's; refresh rotates them.
  */
-import type { Http, HttpRequest } from "./http";
+import type { Http, HttpRequest, HttpResponse } from "./http";
 
 export const ORIGIN = "https://wiki.test";
 
@@ -23,6 +23,8 @@ export class FakeInstall {
   /** Codes waiting to be exchanged: code → grant id, PKCE challenge, client. */
   readonly codes = new Map<string, { grant: string; challenge: string; clientId: string }>();
   offline = false;
+  /** The sync API beyond /me, answered as this email (FakeWiki.handle). */
+  sync: ((r: HttpRequest, email: string) => HttpResponse) | null = null;
   /** Answers to send instead, by path, once. */
   readonly once = new Map<string, { status: number; text: string }>();
   private n = 0;
@@ -87,6 +89,12 @@ export class FakeInstall {
       const g = [...this.grants.values()].find((x) => x.access === token);
       if (!g || g.revoked) return json(401, { error: "not_signed_in", message: "This sign-in has ended or isn't for this install. Sign in again from 10x Wiki Sync.", paths: [] });
       return json(200, { email: g.email, device: g.device });
+    }
+    if (url.pathname.startsWith("/api/sync/") && this.sync) {
+      const token = /^Bearer (.+)$/.exec(r.headers?.authorization ?? "")?.[1];
+      const g = [...this.grants.values()].find((x) => x.access === token);
+      if (!g || g.revoked) return json(401, { error: "not_signed_in", message: "This sign-in has ended.", paths: [] });
+      return this.sync(r, g.email);
     }
     return json(404, { error: "not_found", message: "There is no such sync address.", paths: [] });
   };

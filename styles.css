@@ -5,6 +5,44 @@
 .tenx-status.is-problem {
   color: var(--text-error);
 }
-.tenx-account {
+.tenx-muted {
   color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.tenx-list summary {
+  cursor: pointer;
+  padding: var(--size-4-1) 0;
+}
+.tenx-list ul {
+  max-height: 12em;
+  overflow-y: auto;
+  margin: 0 0 var(--size-4-2);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+.tenx-log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  font-size: var(--font-ui-small);
+}
+.tenx-log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-4-2);
+  padding: var(--size-4-1) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  overflow-wrap: anywhere;
+}
+.tenx-log li.is-problem {
+  color: var(--text-error);
+}
+.tenx-time {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.tenx-path {
+  font-family: var(--font-monospace);
 }

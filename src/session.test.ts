@@ -129,8 +129,14 @@ describe("the device's session", () => {
 describe("status bar", () => {
   it("says each state in a few words, with the whole story in the tooltip", () => {
     expect(statusView({ kind: "signed_out" })).toEqual({ text: "10x Wiki: not signed in", title: "Sign in from Settings → 10x Wiki Sync.", problem: false });
-    expect(statusView({ kind: "connected", email: "ana@example.com" })).toMatchObject({ text: "10x Wiki: connected", title: "Signed in as ana@example.com." });
-    expect(statusView({ kind: "offline" }).problem).toBe(true);
+    expect(statusView({ kind: "connected", email: "ana@example.com" })).toMatchObject({ text: "10x Wiki: connected", title: expect.stringMatching(/^Signed in as ana@example.com. Pair a folder/) });
+    expect(statusView({ kind: "syncing", vault: "Team" }).text).toBe("10x Wiki: syncing…");
+    expect(statusView({ kind: "synced", vault: "Team", at: 0, notSynced: 0, readOnly: false })).toMatchObject({ text: "10x Wiki: synced", problem: false });
+    expect(statusView({ kind: "synced", vault: "Team", at: 0, notSynced: 2, readOnly: true })).toMatchObject({ text: "10x Wiki: synced (read only)", title: expect.stringMatching(/2 changes here aren't in 10x Wiki/) });
+    expect(statusView({ kind: "conflicts", vault: "Team", count: 3 })).toMatchObject({ text: "10x Wiki: 3 conflicts", problem: true });
+    expect(statusView({ kind: "offline", queued: 4 }).text).toBe("10x Wiki: offline (4 queued)");
+    expect(statusView({ kind: "paused", message: "Waiting." })).toMatchObject({ text: "10x Wiki: waiting for you", title: "Waiting.", problem: true });
+    expect(statusView({ kind: "offline", queued: 0 }).problem).toBe(true);
     expect(statusView({ kind: "error", message: "Boom." })).toMatchObject({ text: "10x Wiki: error", title: "Boom.", problem: true });
   });
 });

@@ -16,6 +16,8 @@ export interface HttpResponse {
   readonly status: number;
   /** The body as text; JSON is parsed by the caller. */
   readonly text: string;
+  /** Lower-case names. Optional: tests may leave them out. */
+  readonly headers?: Record<string, string>;
 }
 
 /** Resolves with any HTTP status; rejects only when the request didn't get an answer. */
@@ -43,6 +45,10 @@ export class ServerError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** The notes the refusal is about (the sync API's `paths`). */
+    readonly paths: readonly string[] = [],
+    /** Seconds to wait, from retry-after, when the install gave one. */
+    readonly retryAfter: number | null = null,
   ) {
     super(message);
     this.name = "ServerError";
@@ -81,5 +87,7 @@ export function refusal(res: HttpResponse, fallback: string): ServerError {
   const body = parseJson(res.text);
   const code = stringField(body, "error") ?? `http_${res.status}`;
   const message = stringField(body, "message") ?? stringField(body, "error_description") ?? fallback;
-  return new ServerError(res.status, code, message.slice(0, 300));
+  const list = isRecord(body) && Array.isArray(body.paths) ? body.paths.filter((p): p is string => typeof p === "string") : [];
+  const wait = Number(res.headers?.["retry-after"] ?? NaN);
+  return new ServerError(res.status, code, message.slice(0, 2000), list, Number.isFinite(wait) && wait >= 0 ? wait : null);
 }
