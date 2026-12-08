@@ -1,0 +1,20 @@
+{
+  "name": "10x-wiki-obsidian",
+  "version": "0.1.0",
+  "private": true,
+  "description": "10x Wiki Sync for Obsidian: two-way sync between an Obsidian folder and a 10x Wiki vault.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "npm run typecheck && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "obsidian": "1.12.3",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12"
+  }
+}

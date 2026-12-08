@@ -1,0 +1,10 @@
+/* 10x Wiki Sync. Obsidian's own variables, so it follows every theme. */
+.tenx-status {
+  cursor: pointer;
+}
+.tenx-status.is-problem {
+  color: var(--text-error);
+}
+.tenx-account {
+  color: var(--text-muted);
+}
