@@ -260,6 +260,21 @@ describe("state on disk (T11), sign-out and unpair", () => {
     expect(other.plugin.statusEl.text).toBe("10x Wiki: not signed in");
   });
 
+  it("signing in as an account that can only read the paired vault switches to read only before any upload (T8)", async () => {
+    const t = await paired((t) => t.vault.write("Wiki/A.md", "a"));
+    t.wiki.vaults.get(V)!.roles.set("bo@example.com", "viewer");
+    await t.plugin.signOut();
+    await t.plugin.signIn();
+    const { code, state } = t.install.approve(ui.opened.pop()!, "bo@example.com");
+    t.vault.write("Wiki/A.md", "edited by a viewer");
+    const saves = t.wiki.saves.length;
+    await t.plugin.finishSignIn({ action: "10x-wiki-auth", code, state });
+    await t.wait(5_000);
+    expect(t.plugin.pairState.role).toBe("viewer");
+    expect(t.wiki.saves).toHaveLength(saves);
+    expect(t.plugin.statusEl.text).toBe("10x Wiki: synced (read only)");
+  });
+
   it("sign out stops sync; the notes stay", async () => {
     const t = await paired((t) => t.vault.write("Wiki/A.md", "a"));
     await t.plugin.signOut();

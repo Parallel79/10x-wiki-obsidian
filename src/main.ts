@@ -245,7 +245,8 @@ export default class TenxWikiSync extends Plugin {
       this.tab?.reset();
       new Notice(`Signed in to 10x Wiki as ${me.email}.`);
       this.setStatus({ kind: "connected", email: me.email });
-      this.resume();
+      // Another account may have another role in the paired vault: check it before syncing.
+      await this.check(false);
     } catch (error) {
       this.failed(error);
     }
