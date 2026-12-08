@@ -1,0 +1,14 @@
+10x Wiki Sync for Obsidian
+Copyright (c) 2026 1617289 B.C. Ltd.
+
+Open source, licensed AGPL-3.0-only. See LICENSE.
+
+No third-party packages are shipped in the plugin (main.js). It is built only
+from this repository's src/ folder, and at run time it uses only the API of
+the Obsidian app it runs in. scripts/check.mjs checks this for every release.
+
+The packages in package.json (esbuild, TypeScript, Vitest, the obsidian type
+definitions) are development tools: they build and test the plugin, and
+none of their code is in main.js.
+
+10x Wiki is a trademark of 1617289 B.C. Ltd. See TRADEMARKS.md.

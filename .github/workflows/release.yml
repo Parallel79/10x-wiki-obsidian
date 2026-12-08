@@ -1,0 +1,38 @@
+# Builds a release when a version tag is pushed (the tag is the version, for
+# example 0.1.0, as Obsidian and BRAT expect). The release is a draft: a
+# person checks it and presses Publish; BRAT sees it only after that.
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check
+      - name: The tag matches manifest.json
+        run: test "$(node -p 'require("./manifest.json").version')" = "$GITHUB_REF_NAME"
+      - name: Draft release with main.js, manifest.json and styles.css
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
+            --draft $prerelease \
+            --title "10x Wiki Sync $GITHUB_REF_NAME" \
+            --notes "Install with BRAT (Add beta plugin, then this repository's address), or copy main.js, manifest.json and styles.css into .obsidian/plugins/10x-wiki-sync/. Source: this release's tag. Licence: AGPL-3.0-only."

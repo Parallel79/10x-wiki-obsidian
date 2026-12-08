@@ -1,0 +1,7 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Copyright (c) 2026 1617289 B.C. Ltd."
+SPDX-License-Identifier = "AGPL-3.0-only"

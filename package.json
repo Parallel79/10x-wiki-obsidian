@@ -9,7 +9,8 @@
     "build": "npm run typecheck && node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check": "npm run build && node scripts/check.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
