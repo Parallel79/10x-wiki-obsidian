@@ -1,6 +1,6 @@
 {
   "name": "10x-wiki-obsidian",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "10x Wiki Sync for Obsidian: two-way sync between an Obsidian folder and a 10x Wiki vault.",
   "license": "AGPL-3.0-only",

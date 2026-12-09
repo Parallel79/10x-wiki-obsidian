@@ -1,7 +1,7 @@
 {
   "id": "10x-wiki-sync",
   "name": "10x Wiki Sync",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.11.4",
   "description": "Keep a folder of notes in two-way sync with a 10x Wiki vault, so your AI and your team work from the same notes.",
   "author": "Parallel79",
