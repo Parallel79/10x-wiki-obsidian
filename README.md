@@ -14,10 +14,10 @@ Keep Obsidian; give your AI and your team access. This plugin keeps a folder of 
 With [BRAT](https://github.com/TfTHacker/obsidian42-brat) (the beta plugin installer):
 
 1. Install BRAT from Settings → Community plugins, and turn it on.
-2. In BRAT's settings, choose **Add beta plugin** and enter this repository's address.
+2. In BRAT's settings, choose **Add beta plugin** and enter `Parallel79/10x-wiki-obsidian`.
 3. Turn on **10x Wiki Sync** under Settings → Community plugins.
 
-By hand: download `main.js`, `manifest.json` and `styles.css` from the latest release into `<your vault>/.obsidian/plugins/10x-wiki-sync/`, then turn the plugin on.
+By hand: download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/Parallel79/10x-wiki-obsidian/releases/latest) into `<your vault>/.obsidian/plugins/10x-wiki-sync/`, then turn the plugin on.
 
 ## Signing in
 
