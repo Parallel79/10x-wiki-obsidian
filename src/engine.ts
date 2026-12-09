@@ -53,6 +53,8 @@ export interface Remote {
 /** More deletions than this within a minute wait for the person (7.7). */
 export const DELETE_GUARD = 10;
 const MINUTE = 60_000;
+/** The reason a file that isn't a note doesn't sync (T10). */
+const ATTACHMENT = "attachments don't sync";
 
 /** Why a pass stopped before the end: shown in the status bar. */
 export class PausedError extends Error {
@@ -276,7 +278,7 @@ export class Engine {
       }
       const problem = notePathProblem(note);
       if (problem) {
-        notSynced.push({ path: f.path, reason: /only Markdown/.test(problem) ? "attachments don't sync" : problem });
+        notSynced.push({ path: f.path, reason: /only Markdown/.test(problem) ? ATTACHMENT : problem });
         continue;
       }
       if (local.has(note)) {
@@ -368,13 +370,26 @@ export class Engine {
     return body;
   }
 
+  /**
+   * Logs each file that doesn't sync once (7.8). Attachments are counted, not
+   * listed: there can be tens of thousands, and the state is saved often.
+   */
   private reportNotSynced(list: { path: string; reason: string }[]): void {
     const now: Record<string, string> = {};
+    let attachments = 0;
     for (const { path, reason } of list) {
+      if (reason === ATTACHMENT) {
+        attachments++;
+        continue;
+      }
       now[path] = reason;
       if (this.state.reported[path] !== reason) this.log(path, `Not synced: ${reason}.`);
     }
+    if (attachments > 0 && attachments !== this.state.attachments) {
+      this.log("", `Not synced: ${attachments === 1 ? "1 attachment" : `${attachments} attachments`} (files that aren't Markdown notes). They stay on this device.`);
+    }
     this.state.reported = now;
+    this.state.attachments = attachments;
   }
 
   /** Holds deletions over the guard for the person's answer (7.7). True when held. */

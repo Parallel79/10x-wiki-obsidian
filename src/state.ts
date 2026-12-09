@@ -67,13 +67,19 @@ export interface PairState {
   deletedAt: number[];
   /** Files already reported as not synced, with the reason, so each is logged once. */
   reported: Record<string, string>;
+  /**
+   * How many attachments (files that aren't notes) were last reported. They
+   * are counted, not listed: a vault can hold tens of thousands, and this
+   * file is written several times a pass.
+   */
+  attachments: number;
   log: LogEntry[];
 }
 
 export const LOG_SIZE = 200;
 
 export function newState(fields: Pick<PairState, "device" | "origin" | "vault" | "vaultName" | "role" | "folder" | "exclude">): PairState {
-  return { v: 1, ...fields, started: false, cursor: null, notes: {}, renames: {}, conflicts: [], refused: {}, held: null, approved: [], restore: [], deletedAt: [], reported: {}, log: [] };
+  return { v: 1, ...fields, started: false, cursor: null, notes: {}, renames: {}, conflicts: [], refused: {}, held: null, approved: [], restore: [], deletedAt: [], reported: {}, attachments: 0, log: [] };
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -127,6 +133,7 @@ export function parseState(text: string | null, device: string): PairState | nul
     restore: strs(v.restore),
     deletedAt: Array.isArray(v.deletedAt) ? v.deletedAt.filter((x): x is number => typeof x === "number") : [],
     reported,
+    attachments: typeof v.attachments === "number" && Number.isInteger(v.attachments) && v.attachments >= 0 ? v.attachments : 0,
     log: Array.isArray(v.log)
       ? v.log.flatMap((e: unknown) => (isObj(e) && typeof e.t === "number" && typeof e.note === "string" && typeof e.what === "string" ? [{ t: e.t, note: e.note, what: e.what, ...(e.problem === true ? { problem: true } : {}) }] : [])).slice(-LOG_SIZE)
       : [],

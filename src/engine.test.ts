@@ -455,6 +455,26 @@ describe("T4, T5, T6, T10: conflicts, renames, deletes and guards (O4)", () => {
     for (const p of ["diagram.png", "Folder/report.pdf", ".obsidian/workspace.json", ".obsidian/snippets/a.md", ".trash/old.md"]) expect(files.stat(p), p).not.toBeNull();
   });
 
+  it("counts attachments rather than listing them, so a vault with thousands keeps a small state (O7)", async () => {
+    const { files, engine, state } = await setup({ exclude: ["Private/**"] });
+    for (let i = 0; i < 5000; i++) files.put(`Attachments/img-${i}.png`, new Uint8Array([0]));
+    files.put("Private/diary.md", "p");
+    files.put("Note.md", "n");
+    await sync(engine);
+    // Excluded notes are still listed one by one; attachments are a count, logged once.
+    expect(state.reported).toEqual({ "Private/diary.md": "excluded by your list" });
+    expect(state.attachments).toBe(5000);
+    const said = () => state.log.filter((l) => /attachments/.test(l.what)).map((l) => l.what);
+    expect(said()).toEqual(["Not synced: 5000 attachments (files that aren't Markdown notes). They stay on this device."]);
+    expect(JSON.stringify(state).length).toBeLessThan(5_000);
+    await sync(engine);
+    expect(said()).toHaveLength(1);
+    files.put("Attachments/one-more.png", new Uint8Array([0]));
+    await sync(engine);
+    expect(said()).toHaveLength(2);
+    expect(parseState(JSON.stringify(state), "dev1")!.attachments).toBe(5001);
+  });
+
   it("never overwrites a file it didn't sync: a local note where a new remote one lands becomes a conflict", async () => {
     const { wiki, files, engine } = await setup();
     await sync(engine);
